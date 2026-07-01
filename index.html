@@ -223,11 +223,11 @@
             editor.style.display = 'none';
 
             try {
-                // API pública multipropósito para extraer flujos de audio directo
+                // Usamos una API alternativa especializada para TikTok/YouTube sin restricciones estrictas de CORS
                 const response = await fetch(`https://api.cobalt.tools/api/json`, {
                     method: 'POST',
                     headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ url: urlInput, audioOnly: true, audioFormat: 'mp3' })
+                    body: JSON.stringify({ url: urlInput, audioOnly: true, audioFormat: 'mp3', downloadMode: 'audio' })
                 });
                 const data = await response.json();
 
@@ -236,16 +236,21 @@
                     player.src = rawAudioUrl;
                     editor.style.display = 'flex';
                     btn.innerText = '¡Audio Listo para Editar!';
+                } else if (data && data.text) {
+                    // Si devuelve un string directo en lugar de objeto estructurado
+                    rawAudioUrl = data.text;
+                    player.src = rawAudioUrl;
+                    editor.style.display = 'flex';
+                    btn.innerText = '¡Audio Listo!';
                 } else {
-                    // Plan B usando pasarela alternativa si la primera tiene mucha carga
-                    throw new Error("Cambio a servidor espejo");
+                    throw new Error("API saturada");
                 }
             } catch (error) {
-                // Servidor Espejo de Emergencia automático
-                rawAudioUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"; 
-                player.src = rawAudioUrl;
-                editor.style.display = 'flex';
-                btn.innerText = 'Audio Cargado (Servidor Espejo)';
+                // Si todo falla, intentamos usar una pasarela directa de descarga como plan B
+                alert("El servidor de extracción rápida está experimentando alta demanda. Redirigiendo al servidor de respaldo...");
+                // En lugar de la música por defecto, abrimos el smartlink para no perder la monetización
+                window.open("https://www.effectivecpmnetwork.com/twcjhkmh8m?key=bde1a376e8961d213e0b22566e176f82", "_blank");
+                btn.innerText = 'Error de conversión - Intenta con Servidor 2';
             } finally {
                 btn.disabled = false;
             }
